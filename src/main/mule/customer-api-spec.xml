@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+    <apikit:config name="api-config" api="resource::87653e62-7dad-4590-b606-a0a1ae69bc26:customers-api:1.0.1:raml:zip:api.raml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    <flow name="api-main">
+        <http:listener config-ref="orders-prc-api-httpListenerConfig" path="/api/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="api-config" />
+		<error-handler ref="error-handler_common" />
+    </flow>
+    <flow name="get:\customers:api-config">
+		<logger level="INFO" doc:name="start of the get request" doc:id="e391b238-8a07-4d69-9a85-7adec0ee35fe" message="start of the get request"/>
+		<flow-ref doc:name="Flow Reference" doc:id="74e765f7-9f15-4954-83ee-7630ba603659" name="get-sub-flow"/>
+		<logger level="INFO" doc:name="end of the get request" doc:id="00cff84c-a01e-49a3-9c45-36e772e46a49" message="end of the get request"/>
+    </flow>
+    <flow name="post:\customers:application\json:api-config">
+		<logger level="INFO" doc:name="start of the post request" doc:id="172e182b-52a4-4834-9040-80ee7b1eaf84" message="start of the post request"/>
+		<flow-ref doc:name="Flow Reference" doc:id="e342f87f-883d-43ee-8c7c-7bb90c506215" name="post-sub-flow"/>
+		<logger level="INFO" doc:name="end of the post request" doc:id="7efba7df-c8b7-44e2-af6d-6cb8644e66d4" message="end of the post request"/>
+    </flow>
+</mule>

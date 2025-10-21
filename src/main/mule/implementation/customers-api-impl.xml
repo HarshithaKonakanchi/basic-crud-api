@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:os="http://www.mulesoft.org/schema/mule/os" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd">
+	<sub-flow name="post-sub-flow" doc:id="1c05fb3f-f241-469f-9054-7bf5d02cc7c6" >
+		<ee:transform doc:name="request payload" doc:id="00ca9322-e9e5-4770-ab95-10874306f123" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/java
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<os:store doc:name="Store" doc:id="991891bf-0cac-4d9b-ab8a-f3a784e4b7f3" key='#["CUSTOMER_" ++ payload.id as String]' objectStore="Object_store">
+		</os:store>
+		<ee:transform doc:name="response payload" doc:id="2c3427cd-edd7-4ba8-8676-5a06bc9557d0" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+"Data posted successfully"]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+	<sub-flow name="get-sub-flow" doc:id="3f561ccc-7ff1-41ba-8c75-30afd2480d0e" >
+		<os:retrieve-all doc:name="Retrieve all" doc:id="09f4a8ff-7fdf-44fb-be0e-095aabbf8ead" objectStore="Object_store"/>
+		<ee:transform doc:name="response payload" doc:id="d6bce0e6-df67-4898-9b4d-121346aeeff5" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload
+]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+</mule>
